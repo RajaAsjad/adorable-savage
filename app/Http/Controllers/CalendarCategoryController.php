@@ -3,30 +3,23 @@
 namespace App\Http\Controllers;
 
 use App\Models\Event;
-use App\Models\EventCategory;
 use App\Models\EventCategoryPost;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class CalendarCategoryController extends Controller
 {
     private const ALLOWED_SLUGS = ['music', 'wellness', 'community', 'education'];
 
-    public function show(string $slug): Response
+    public function index(): Response
     {
-        if (! in_array($slug, self::ALLOWED_SLUGS, true)) {
-            throw new NotFoundHttpException;
-        }
-
-        $category = EventCategory::query()
-            ->published()
-            ->where('slug', $slug)
-            ->firstOrFail();
-
         $posts = EventCategoryPost::query()
             ->published()
-            ->where('event_category_id', $category->id)
+            ->whereHas('category', function ($query) {
+                $query->published()->whereIn('slug', self::ALLOWED_SLUGS);
+            })
+            ->with('category:id,title,slug')
             ->orderBy('sort_order')
             ->orderByDesc('id')
             ->get()
@@ -43,7 +36,10 @@ class CalendarCategoryController extends Controller
 
         $events = Event::query()
             ->published()
-            ->where('event_category_id', $category->id)
+            ->with(['category' => fn ($query) => $query->published()])
+            ->whereHas('category', function ($query) {
+                $query->published()->whereIn('slug', self::ALLOWED_SLUGS);
+            })
             ->orderBy('event_date')
             ->orderBy('id')
             ->get()
@@ -56,37 +52,33 @@ class CalendarCategoryController extends Controller
                 'month' => $event->event_date?->format('M'),
                 'image_url' => $event->image_url,
                 'description' => $event->description,
+                'category_title' => $event->category?->title,
+                'category_slug' => $event->category?->slug,
             ])
             ->values()
-            ->all();
-
-        $categories = EventCategory::query()
-            ->published()
-            ->whereIn('slug', self::ALLOWED_SLUGS)
-            ->get(['id', 'title', 'slug', 'heading'])
-            ->sortBy(fn (EventCategory $item) => array_search($item->slug, self::ALLOWED_SLUGS, true))
-            ->values()
-            ->map(fn (EventCategory $item) => [
-                'title' => $item->title,
-                'slug' => $item->slug,
-                'heading' => $item->pageHeading(),
-            ])
             ->all();
 
         return Inertia::render('Templates/CalendarCategory', [
             'category' => [
-                'id' => $category->id,
-                'title' => $category->title,
-                'heading' => $category->pageHeading(),
-                'slug' => $category->slug,
-                'image_url' => $category->image_url,
-                'description' => $category->description,
-                'seo_title' => $category->seo_title,
-                'seo_description' => $category->seo_description,
+                'title' => 'Calendar',
+                'heading' => 'COME FIND ME IRL',
+                'slug' => 'calendar',
+                'image_url' => null,
+                'description' => 'See where The Adorable Savage is showing up next — from community gatherings and wellness experiences to music and special events.',
+                'seo_title' => 'Calendar',
+                'seo_description' => 'See where The Adorable Savage is showing up next.',
             ],
             'posts' => $posts,
             'events' => $events,
-            'categories' => $categories,
+            'categories' => [],
         ]);
+    }
+
+    /**
+     * Old category URLs redirect to the unified calendar page.
+     */
+    public function show(string $slug): RedirectResponse
+    {
+        return redirect()->route('calendar.index', [], 301);
     }
 }

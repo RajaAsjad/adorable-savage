@@ -158,6 +158,7 @@ export default function Events({
                 </Link> */}
             </div>
 
+            {/* Category filters temporarily hidden
             <div className="mt-8 flex flex-wrap gap-2">
                 {filters.map((item) => {
                     if (item.slug) {
@@ -192,12 +193,13 @@ export default function Events({
                     );
                 })}
             </div>
+            */}
 
             <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {visible.map((event) => (
                     <Link
                         key={event.title}
-                        href={route('calendar.show', event.slug)}
+                        href={route('calendar.index')}
                         className="group flex gap-4 rounded-[22px] border border-black/10 bg-white p-5 transition hover:-translate-y-1 hover:shadow-[0_16px_40px_-16px_rgba(0,0,0,0.25)]"
                     >
                         <div

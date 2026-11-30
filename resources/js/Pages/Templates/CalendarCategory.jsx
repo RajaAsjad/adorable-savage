@@ -3,6 +3,14 @@ import { Head, Link } from '@inertiajs/react';
 import Footer from '@/Components/Home/Footer';
 import Header from '@/Components/Home/Header';
 import PhilosophyMarquee from '@/Components/Home/PhilosophyMarquee';
+import { events as fallbackEvents } from '@/data';
+
+const CATEGORY_COLORS = {
+    MUSIC: 'bg-[#FF6B9D]',
+    WELLNESS: 'bg-[#A78BFA]',
+    EDUCATION: 'bg-[#FACC15]',
+    COMMUNITY: 'bg-[#2DD4BF]',
+};
 
 function stripHtml(html) {
     if (!html) {
@@ -14,6 +22,37 @@ function stripHtml(html) {
         .replace(/&nbsp;/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
+}
+
+function resolveCalendarEvents(eventsList) {
+    if (!Array.isArray(eventsList) || eventsList.length === 0) {
+        return fallbackEvents.map((event) => ({
+            ...event,
+            id: event.title,
+            color: CATEGORY_COLORS[event.cat] || event.color,
+        }));
+    }
+
+    return eventsList.map((event, index) => {
+        const fallback =
+            fallbackEvents.find((item) => item.title === event.title) ||
+            fallbackEvents[index] ||
+            fallbackEvents[0];
+        const cat = (event.category_title || fallback.cat || '').toUpperCase();
+
+        return {
+            id: event.id || event.title,
+            title: event.title,
+            cat,
+            loc: fallback.loc || '',
+            desc: stripHtml(event.description) || fallback.desc,
+            day: event.day || fallback.day,
+            month: event.month
+                ? String(event.month).toUpperCase()
+                : fallback.month,
+            color: CATEGORY_COLORS[cat] || fallback.color || 'bg-[#FF6B9D]',
+        };
+    });
 }
 
 function isEmbeddableVideo(url) {
@@ -120,9 +159,31 @@ export default function CalendarCategory({
         return () => window.removeEventListener('scroll', onScroll);
     }, []);
 
-    const heading = category?.heading || category?.title || 'Calendar';
-    const pageTitle = category?.seo_title || heading;
-    const intro = stripHtml(category?.description);
+    const heading = category?.heading || 'COME FIND ME IRL';
+    const pageTitle = category?.seo_title || 'Calendar';
+    const intro =
+        stripHtml(category?.description) ||
+        'See where The Adorable Savage is showing up next — from community gatherings and wellness experiences to music and special events.';
+    const allEvents = resolveCalendarEvents(events);
+
+    const renderHeading = () => {
+        if (!/\bME\b/.test(heading)) {
+            return heading;
+        }
+
+        return heading.split(/(\bME\b)/).map((part, index) =>
+            part === 'ME' ? (
+                <span
+                    key={index}
+                    className="font-hand italic text-[#FF6B9D]"
+                >
+                    {part}
+                </span>
+            ) : (
+                <span key={index}>{part}</span>
+            ),
+        );
+    };
 
     return (
         <div className="relative min-h-screen overflow-x-hidden bg-[#FFFBF0] text-[#131313] selection:bg-[#FF6B9D] selection:text-white">
@@ -148,13 +209,11 @@ export default function CalendarCategory({
                         — CALENDAR
                     </div>
                     <h1 className="font-display text-[48px] leading-[0.95] tracking-tight lg:text-[72px]">
-                        {heading}
+                        {renderHeading()}
                     </h1>
-                    {intro ? (
-                        <p className="mt-5 max-w-[640px] text-[16px] leading-[1.65] text-black/60">
-                            {intro}
-                        </p>
-                    ) : null}
+                    <p className="mt-5 max-w-[640px] text-[16px] leading-[1.65] text-black/60">
+                        {intro}
+                    </p>
 
                     {category?.image_url ? (
                         <div className="mt-10 overflow-hidden rounded-[28px] border border-black/10">
@@ -166,6 +225,7 @@ export default function CalendarCategory({
                         </div>
                     ) : null}
 
+                    {/* Category filters temporarily hidden
                     <div className="mt-8 flex flex-wrap gap-2">
                         {categories.map((item) => {
                             const active = item.slug === category?.slug;
@@ -185,6 +245,7 @@ export default function CalendarCategory({
                             );
                         })}
                     </div>
+                    */}
                 </section>
 
                 <section className="relative mx-auto max-w-[1280px] px-6 py-12 lg:py-16">
@@ -197,8 +258,7 @@ export default function CalendarCategory({
 
                     {posts.length === 0 ? (
                         <p className="mt-6 max-w-[520px] text-[15px] leading-[1.6] text-black/50">
-                            New updates for this category will appear here as
-                            they are published.
+                            New updates will appear here as they are published.
                         </p>
                     ) : (
                         <div className="mt-10 grid gap-8 lg:gap-12">
@@ -239,23 +299,24 @@ export default function CalendarCategory({
                         Events
                     </h2>
 
-                    {events.length === 0 ? (
+                    {allEvents.length === 0 ? (
                         <p className="mt-6 max-w-[520px] text-[15px] leading-[1.6] text-black/50">
-                            Upcoming events for this category will appear here.
+                            Upcoming events will appear here as they are
+                            published.
                         </p>
                     ) : (
-                        <div className="mt-10 grid gap-5 md:grid-cols-2">
-                            {events.map((event) => (
+                        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                            {allEvents.map((event) => (
                                 <div
                                     key={event.id}
                                     className="flex gap-4 rounded-[22px] border border-black/10 bg-white p-5"
                                 >
-                                    <div className="grid h-[68px] w-[58px] shrink-0 place-items-center rounded-[16px] bg-[#FF6B9D] text-black">
+                                    <div
+                                        className={`grid h-[68px] w-[58px] shrink-0 place-items-center rounded-[16px] text-black ${event.color}`}
+                                    >
                                         <div className="text-center leading-[0.9]">
                                             <div className="text-[11px] font-bold tracking-widest">
-                                                {event.month
-                                                    ? String(event.month).toUpperCase()
-                                                    : ''}
+                                                {event.month}
                                             </div>
                                             <div className="font-display text-[28px]">
                                                 {event.day}
@@ -263,12 +324,27 @@ export default function CalendarCategory({
                                         </div>
                                     </div>
                                     <div className="flex-1">
-                                        <h4 className="text-[16px] font-semibold leading-tight">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            {event.cat ? (
+                                                <>
+                                                    <span className="text-[10px] font-bold tracking-widest opacity-60">
+                                                        {event.cat}
+                                                    </span>
+                                                    <span className="h-1 w-1 rounded-full bg-black/20" />
+                                                </>
+                                            ) : null}
+                                            {event.loc ? (
+                                                <span className="text-[11px] opacity-60">
+                                                    {event.loc}
+                                                </span>
+                                            ) : null}
+                                        </div>
+                                        <h4 className="mt-2 text-[16px] font-semibold leading-tight">
                                             {event.title}
                                         </h4>
-                                        {event.description ? (
+                                        {event.desc ? (
                                             <p className="mt-1 text-[13px] leading-[1.4] opacity-60">
-                                                {stripHtml(event.description)}
+                                                {event.desc}
                                             </p>
                                         ) : null}
                                     </div>

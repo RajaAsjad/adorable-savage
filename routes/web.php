@@ -73,6 +73,9 @@ Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
 
+Route::get('/calendar', [CalendarCategoryController::class, 'index'])
+    ->name('calendar.index');
+
 Route::get('/calendar/{slug}', [CalendarCategoryController::class, 'show'])
     ->where('slug', 'music|wellness|community|education')
     ->name('calendar.show');
