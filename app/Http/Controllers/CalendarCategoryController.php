@@ -50,6 +50,8 @@ class CalendarCategoryController extends Controller
                 'event_date' => $event->event_date?->format('Y-m-d'),
                 'day' => $event->event_date?->format('d'),
                 'month' => $event->event_date?->format('M'),
+                'location' => $event->location,
+                'venue' => $event->venue,
                 'image_url' => $event->image_url,
                 'description' => $event->description,
                 'category_title' => $event->category?->title,

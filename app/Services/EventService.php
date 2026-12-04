@@ -67,6 +67,8 @@ class EventService
             'event_category_id' => $data['event_category_id'],
             'title' => $data['title'],
             'event_date' => $data['event_date'] ?? null,
+            'location' => filled($data['location'] ?? null) ? trim((string) $data['location']) : null,
+            'venue' => filled($data['venue'] ?? null) ? trim((string) $data['venue']) : null,
             'description' => $data['description'] ?? null,
             'status' => $data['status'],
             'seo_title' => $data['seo_title'] ?? null,

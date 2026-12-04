@@ -27,6 +27,8 @@ class EventRequest extends FormRequest
             ],
             'title' => ['required', 'string', 'max:255'],
             'event_date' => ['nullable', 'date'],
+            'location' => ['nullable', 'string', 'max:255'],
+            'venue' => ['nullable', 'string', 'max:255'],
             'image' => ['nullable', 'image', 'max:2048'],
             'remove_image' => ['sometimes', 'boolean'],
             'description' => ['nullable', 'string'],
@@ -64,6 +66,8 @@ class EventRequest extends FormRequest
         return [
             'event_category_id' => 'event category',
             'event_date' => 'event date',
+            'location' => 'location',
+            'venue' => 'venue',
             'seo_title' => 'SEO title',
             'seo_description' => 'SEO description',
         ];

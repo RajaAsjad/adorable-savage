@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
+import EventMeta from '@/Components/Home/EventMeta';
 import Footer from '@/Components/Home/Footer';
 import Header from '@/Components/Home/Header';
 import PhilosophyMarquee from '@/Components/Home/PhilosophyMarquee';
@@ -29,6 +30,8 @@ function resolveCalendarEvents(eventsList) {
         return fallbackEvents.map((event) => ({
             ...event,
             id: event.title,
+            location: event.location || '',
+            venue: event.venue || '',
             color: CATEGORY_COLORS[event.cat] || event.color,
         }));
     }
@@ -44,7 +47,8 @@ function resolveCalendarEvents(eventsList) {
             id: event.id || event.title,
             title: event.title,
             cat,
-            loc: fallback.loc || '',
+            location: event.location || '',
+            venue: event.venue || '',
             desc: stripHtml(event.description) || fallback.desc,
             day: event.day || fallback.day,
             month: event.month
@@ -324,21 +328,11 @@ export default function CalendarCategory({
                                         </div>
                                     </div>
                                     <div className="flex-1">
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            {event.cat ? (
-                                                <>
-                                                    <span className="text-[10px] font-bold tracking-widest opacity-60">
-                                                        {event.cat}
-                                                    </span>
-                                                    <span className="h-1 w-1 rounded-full bg-black/20" />
-                                                </>
-                                            ) : null}
-                                            {event.loc ? (
-                                                <span className="text-[11px] opacity-60">
-                                                    {event.loc}
-                                                </span>
-                                            ) : null}
-                                        </div>
+                                        <EventMeta
+                                            category={event.cat}
+                                            location={event.location}
+                                            venue={event.venue}
+                                        />
                                         <h4 className="mt-2 text-[16px] font-semibold leading-tight">
                                             {event.title}
                                         </h4>
