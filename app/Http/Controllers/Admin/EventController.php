@@ -62,6 +62,8 @@ class EventController extends Controller
                 'title' => $event->title,
                 'slug' => $event->slug,
                 'event_date' => $event->event_date?->format('Y-m-d'),
+                'location' => $event->location,
+                'venue' => $event->venue,
                 'image_url' => $event->image_url,
                 'description' => $event->description,
                 'status' => $event->status,

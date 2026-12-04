@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from '@inertiajs/react';
+import EventMeta from '@/Components/Home/EventMeta';
 import { eventFilters, events } from '@/data';
 
 const CATEGORY_COLORS = {
@@ -94,7 +95,8 @@ function resolveEvents(eventsList) {
                 title: event.title,
                 cat,
                 slug: event.category_slug || String(cat).toLowerCase(),
-                loc: fallback.loc || '',
+                location: event.location || '',
+                venue: event.venue || '',
                 desc: stripHtml(event.description) || fallback.desc,
                 day: event.day || fallback.day,
                 month: event.month
@@ -107,6 +109,8 @@ function resolveEvents(eventsList) {
 
     return events.map((event) => ({
         ...event,
+        location: event.location || '',
+        venue: event.venue || '',
         slug: String(event.cat || '').toLowerCase(),
         color: CATEGORY_COLORS[event.cat] || event.color,
     }));
@@ -215,15 +219,11 @@ export default function Events({
                             </div>
                         </div>
                         <div className="flex-1">
-                            <div className="flex items-center gap-2">
-                                <span className="text-[10px] font-bold tracking-widest opacity-60">
-                                    {event.cat}
-                                </span>
-                                <span className="h-1 w-1 rounded-full bg-black/20" />
-                                <span className="text-[11px] opacity-60">
-                                    {event.loc}
-                                </span>
-                            </div>
+                            <EventMeta
+                                category={event.cat}
+                                location={event.location}
+                                venue={event.venue}
+                            />
                             <h4 className="mt-2 text-[16px] font-semibold leading-tight">
                                 {event.title}
                             </h4>

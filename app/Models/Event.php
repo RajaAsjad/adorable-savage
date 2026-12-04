@@ -22,6 +22,8 @@ class Event extends Model
         'title',
         'slug',
         'event_date',
+        'location',
+        'venue',
         'image_url',
         'description',
         'status',

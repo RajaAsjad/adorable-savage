@@ -18,6 +18,8 @@ export default function EventForm({
         event_category_id: event?.event_category_id || categories[0]?.id || '',
         title: event?.title || '',
         event_date: event?.event_date || '',
+        location: event?.location || '',
+        venue: event?.venue || '',
         image: null,
         remove_image: false,
         description: event?.description || '',
@@ -96,6 +98,47 @@ export default function EventForm({
                             }
                         />
                         <InputError className="mt-2" message={errors.event_date} />
+                    </div>
+
+                    <div className="mt-6 grid gap-6 md:grid-cols-2">
+                        <div>
+                            <InputLabel htmlFor="location" value="Location" />
+                            <TextInput
+                                id="location"
+                                className="mt-2 block w-full"
+                                value={data.location}
+                                onChange={(e) =>
+                                    setData('location', e.target.value)
+                                }
+                                placeholder="Denver, CO"
+                            />
+                            <p className="mt-2 text-[12px] text-black/45">
+                                Optional. Leave empty to hide on the website.
+                            </p>
+                            <InputError
+                                className="mt-2"
+                                message={errors.location}
+                            />
+                        </div>
+                        <div>
+                            <InputLabel htmlFor="venue" value="Venue" />
+                            <TextInput
+                                id="venue"
+                                className="mt-2 block w-full"
+                                value={data.venue}
+                                onChange={(e) =>
+                                    setData('venue', e.target.value)
+                                }
+                                placeholder="HQ Studio"
+                            />
+                            <p className="mt-2 text-[12px] text-black/45">
+                                Optional. Leave empty to hide on the website.
+                            </p>
+                            <InputError
+                                className="mt-2"
+                                message={errors.venue}
+                            />
+                        </div>
                     </div>
 
                     <div className="mt-8">
